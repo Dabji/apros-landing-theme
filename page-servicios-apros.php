@@ -56,7 +56,7 @@ get_header();
 		</div>
 	</section>
 
-	<section class="cta" aria-labelledby="cta-heading">
+	<section class="cta" id="contacto" aria-labelledby="cta-heading">
 		<div class="container">
 			<h2 id="cta-heading" class="cta__title">¿Listo para llevar tu proyecto al siguiente nivel?</h2>
 			<p class="cta__text">Conversemos sobre cómo podemos ayudarte a crecer.</p>
