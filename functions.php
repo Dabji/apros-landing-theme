@@ -27,9 +27,30 @@ add_action( 'after_setup_theme', 'apros_theme_setup' );
 
 /**
  * Encolado de recursos (CSS / JS).
- * La lógica concreta se completa en los siguientes hitos.
+ *
+ * Los recursos se cargan únicamente cuando se está usando la plantilla
+ * "Servicios APROS" (page-servicios-apros.php), evitando peso innecesario
+ * en el resto del sitio. Se usa filemtime() como versión para invalidar
+ * la caché del navegador automáticamente en cada cambio.
  */
 function apros_enqueue_assets() {
-	// Los recursos de la landing se encolarán aquí (HITO 2 y HITO 3).
+
+	// Solo en la landing de servicios.
+	if ( ! is_page_template( 'page-servicios-apros.php' ) ) {
+		return;
+	}
+
+	$css_rel  = '/assets/css/landing.css';
+	$css_path = get_theme_file_path( $css_rel );
+	$css_ver  = file_exists( $css_path ) ? filemtime( $css_path ) : APROS_THEME_VERSION;
+
+	wp_enqueue_style(
+		'apros-landing',
+		get_theme_file_uri( $css_rel ),
+		array(),
+		$css_ver
+	);
+
+	// El encolado de main.js se añade en el HITO 3.
 }
 add_action( 'wp_enqueue_scripts', 'apros_enqueue_assets' );
