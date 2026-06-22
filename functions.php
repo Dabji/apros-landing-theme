@@ -51,6 +51,16 @@ function apros_enqueue_assets() {
 		$css_ver
 	);
 
-	// El encolado de main.js se añade en el HITO 3.
+	$js_rel  = '/assets/js/main.js';
+	$js_path = get_theme_file_path( $js_rel );
+	$js_ver  = file_exists( $js_path ) ? filemtime( $js_path ) : APROS_THEME_VERSION;
+
+	wp_enqueue_script(
+		'apros-landing',
+		get_theme_file_uri( $js_rel ),
+		array(),   // Sin dependencias: JS Vanilla puro.
+		$js_ver,
+		true       // in_footer: se carga al final del <body>.
+	);
 }
 add_action( 'wp_enqueue_scripts', 'apros_enqueue_assets' );
