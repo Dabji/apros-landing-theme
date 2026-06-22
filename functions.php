@@ -72,13 +72,17 @@ add_action( 'wp_enqueue_scripts', 'apros_enqueue_assets' );
  * nítido en cualquier densidad de pantalla y sin peticiones extra.
  */
 function apros_favicon() {
-	$svg  = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">';
-	$svg .= '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">';
-	$svg .= '<stop offset="0" stop-color="%2300ceff"/><stop offset="1" stop-color="%2315f2c6"/>';
-	$svg .= '</linearGradient></defs>';
-	$svg .= '<rect width="48" height="48" rx="12" fill="%23070926"/>';
-	$svg .= '<path d="M24 12 L34 36 H28.6 L24 23.5 L19.4 36 H14 Z" fill="url(%23g)"/></svg>';
+	// SVG con comillas simples; se codifica entero con rawurlencode para que
+	// ninguna comilla ni '#' rompa el atributo href del <link>.
+	$svg  = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'>";
+	$svg .= "<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>";
+	$svg .= "<stop offset='0' stop-color='#00ceff'/><stop offset='1' stop-color='#15f2c6'/>";
+	$svg .= "</linearGradient></defs>";
+	$svg .= "<rect width='48' height='48' rx='12' fill='#070926'/>";
+	$svg .= "<path d='M24 12 L34 36 H28.6 L24 23.5 L19.4 36 H14 Z' fill='url(#g)'/></svg>";
 
-	echo '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,' . $svg . '">' . "\n";
+	$uri = 'data:image/svg+xml,' . rawurlencode( $svg );
+
+	echo '<link rel="icon" type="image/svg+xml" href="' . esc_attr( $uri ) . '">' . "\n";
 }
 add_action( 'wp_head', 'apros_favicon' );
