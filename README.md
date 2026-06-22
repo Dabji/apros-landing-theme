@@ -1,288 +1,196 @@
-# APROS Landing Theme — Prueba Técnica APROS (Parte 1)
+# APROS Landing Theme
 
-![Theme](https://img.shields.io/badge/WordPress-Theme-21759b)
+![WordPress](https://img.shields.io/badge/WordPress-theme-21759b)
 ![Version](https://img.shields.io/badge/version-1.0.0-blue)
-![JS](https://img.shields.io/badge/JavaScript-Vanilla%20ES6%2B-f7df1e)
-![CSS](https://img.shields.io/badge/CSS-Mobile--First-1572b6)
-![No Build](https://img.shields.io/badge/build-zero%20dependencies-success)
-![License](https://img.shields.io/badge/license-GPLv2-lightgrey)
+![Tests](https://img.shields.io/badge/Playwright-8%2F8%20passing-2ea44f)
+![JS](https://img.shields.io/badge/JS-Vanilla%20ES6%2B-f7df1e)
+![Build](https://img.shields.io/badge/build-none-success)
 
-> Tema personalizado de WordPress que renderiza la landing **"Servicios APROS"**.
-> Maquetación semántica HTML5, CSS modular *Mobile-First* e interactividad en
-> **JavaScript Vanilla (ES6+)** — **sin frameworks, sin page builders y sin paso de
-> build**.
+Tema de WordPress que sirve la landing **Servicios APROS** (Parte 1 de la prueba
+técnica). Marcado semántico, CSS Mobile-First y la interactividad (filtrar/ordenar)
+en JavaScript sin dependencias. No hay paso de build.
 
-**Autor:** Juan Ordoñez
+Autor: Juan Ordoñez.
 
----
+## Capturas
 
-## 📑 Tabla de contenidos
+| Escritorio (1920×1080) | Móvil (375×812) |
+|---|---|
+| ![Escritorio](docs/screenshots/desktop-view.png) | ![Móvil](docs/screenshots/mobile-view.png) |
 
-1. [Resumen del proyecto](#-resumen-del-proyecto)
-2. [Stack y requisitos](#-stack-y-requisitos)
-3. [Instalación en entorno local (WAMP)](#-instalación-en-entorno-local-wamp)
-4. [Uso de la landing](#-uso-de-la-landing)
-5. [Decisiones de arquitectura](#-decisiones-de-arquitectura-de-software)
-6. [Estructura del tema](#-estructura-del-tema)
-7. [Testing / QA automatizado (Playwright)](#-testing--qa-automatizado-playwright)
-8. [Activos visuales](#-activos-visuales)
-9. [Mejoras futuras](#-mejoras-futuras)
-10. [Flujo Git seguido](#-flujo-git-seguido)
+Las imágenes las genera Playwright contra la instalación local (`npm run shots`).
 
----
+## Stack
 
-## 🧭 Resumen del proyecto
+- WordPress (tema personalizado, plantilla de página propia).
+- PHP 8.x. **Importante:** el Apache de WAMP en esta máquina está atado a PHP 5.6,
+  que no puede ejecutar WordPress moderno (parse error en `wp-includes/compat.php`
+  por sintaxis de PHP 7+). El sitio se levanta con el binario PHP 8.3 de WAMP usando
+  el servidor embebido.
+- MariaDB 10.11 (es el servidor que el PHP de WAMP resuelve en `127.0.0.1:3306`;
+  hay además un MySQL 8.4 en la misma máquina, pero PHP no es el que usa).
 
-Landing de servicios con:
+## Instalación local
 
-- **Hero** (título, subtítulo, descripción).
-- **Tarjetas de servicios** inyectadas dinámicamente desde un dataset en JS.
-- **Botón de filtrado** → muestra solo servicios activos (*toggle*).
-- **Botón de ordenamiento** → ordena por precio ascendente, con *reset* al orden
-  original en el segundo clic.
-- **CTA** principal destacado.
+El repositorio versiona **solo el tema**. El core de WordPress queda fuera del
+control de versiones.
 
-Todo se sirve mediante una **plantilla de página personalizada** (*Template Name:
-Servicios APROS*) para tener control total del marcado.
+1. **Core de WordPress.** Coloca una instalación de WordPress en
+   `D:\Desarrollo\WAMP\www\apros-cms\`.
 
----
+2. **Tema.** Clona este repo dentro de `wp-content/themes`:
+   ```bash
+   cd D:\Desarrollo\WAMP\www\apros-cms\wp-content\themes
+   git clone https://github.com/Dabji/apros-landing-theme.git
+   ```
 
-## 🛠 Stack y requisitos
+3. **Base de datos.** En phpMyAdmin (o por consola) crea la base `apros_cms` con
+   cotejamiento `utf8mb4_unicode_ci`. Créala en el servidor que usa tu PHP; aquí es
+   MariaDB:
+   ```sql
+   CREATE DATABASE apros_cms CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
 
-| Componente | Versión recomendada |
-|------------|---------------------|
-| WordPress  | 6.0+ |
-| PHP        | 7.4+ |
-| MySQL/MariaDB | 5.7+ / 10.4+ |
-| Servidor local | WAMP (Apache + MySQL + PHP) |
+4. **Configuración e instalación.** Con WP-CLI y el PHP 8.3 de WAMP:
+   ```bash
+   php wp-cli.phar config create --dbname=apros_cms --dbuser=root --dbpass="" --dbhost=127.0.0.1
+   php wp-cli.phar core install --url="http://localhost:8090/apros-cms" \
+       --title="APROS CMS" --admin_user=admin --admin_password="Apros2026!" \
+       --admin_email=tu@correo.com --skip-email
+   ```
+   En el panel: usuario `admin`, contraseña `Apros2026!` (cámbiala si la publicas).
 
-Sin dependencias de Node, npm ni bundlers: el tema funciona tal cual se clona.
+5. **Activar el tema y crear la página.**
+   ```bash
+   php wp-cli.phar theme activate apros-landing-theme
+   php wp-cli.phar post create --post_type=page --post_status=publish \
+       --post_title="Servicios APROS" --post_name=servicios-apros --porcelain
+   # con el ID devuelto:
+   php wp-cli.phar post meta update <ID> _wp_page_template page-servicios-apros.php
+   ```
+   Si lo haces desde el panel: **Páginas → Añadir**, título *Servicios APROS*, y en
+   **Atributos de página → Plantilla** elige *Servicios APROS*.
 
----
+6. **Servir el sitio** (PHP 8.3 embebido, no toca tu Apache):
+   ```bash
+   "D:/Desarrollo/WAMP/bin/php/php8.3.28/php.exe" -S localhost:8090 -t "D:/Desarrollo/WAMP/www"
+   ```
+   Landing: <http://localhost:8090/apros-cms/?page_id=4> (permalinks en modo plano).
+   Bajo Apache con PHP 8.x y permalinks bonitos la URL sería
+   `/apros-cms/servicios-apros/`.
 
-## 🚀 Instalación en entorno local (WAMP)
+## Uso
 
-### 1. Ubicar el core de WordPress
-Si aún no tienes WordPress, descarga la última versión desde
-<https://wordpress.org/latest.zip>, descomprímela y colócala dentro del directorio
-web de WAMP, por ejemplo:
+- **Mostrar solo activos:** filtra los servicios con `activo === true`. El botón
+  refleja su estado con `aria-pressed` y cambia el texto.
+- **Ordenar por precio:** orden ascendente; un segundo clic vuelve al orden original.
+- Los dos controles se combinan (pueden estar activos a la vez).
 
-```
-D:\Desarrollo\WAMP\www\apros-cms\
-```
+## Arquitectura
 
-### 2. Clonar este tema dentro de `wp-content/themes`
-> Este repositorio Git contiene **solo el tema** (el core de WP está deliberadamente
-> fuera del control de versiones).
+**Separación de responsabilidades.** PHP/HTML para estructura
+(`page-servicios-apros.php`), CSS para presentación (`assets/css/landing.css`), JS
+para comportamiento (`assets/js/main.js`).
 
-```bash
-cd D:\Desarrollo\WAMP\www\apros-cms\wp-content\themes
-git clone https://github.com/Dabji/apros-landing-theme.git
-```
+**Estado en JS.** El dataset original se congela con `Object.freeze` y no se muta.
+`computeView()` parte siempre de una copia y aplica `.filter()` y `.slice().sort()`
+sobre copias. `renderServices()` es el único punto que escribe en el DOM: limpia con
+`innerHTML = ''` y reconstruye con template literals. El flujo es
+estado → `computeView` → `renderServices` → atributos de los botones. El contenido
+interpolado pasa por `escapeHtml()`.
 
-La ruta final debe quedar:
-```
-apros-cms\wp-content\themes\apros-landing-theme\
-```
+**Accesibilidad.** `aria-pressed` en los toggles, `aria-live="polite"` en el grid,
+`role="status"` en el mensaje de "sin resultados", landmark `main`.
 
-### 3. Crear la base de datos MySQL en phpMyAdmin
-1. Inicia WAMP y entra a <http://localhost/phpmyadmin> (usuario `root`, contraseña
-   vacía por defecto en WAMP).
-2. Pestaña **Bases de datos** → crea una nueva, p. ej. `apros_cms`, con cotejamiento
-   `utf8mb4_unicode_ci`.
+**Rendimiento.** CSS y JS se encolan solo en la plantilla de la landing
+(`is_page_template`), no en todo el sitio. La versión de cada asset usa `filemtime()`
+para invalidar caché al cambiar. El JS va en el footer.
 
-### 4. Configurar WordPress
-1. Visita <http://localhost/apros-cms/> y sigue el instalador.
-2. Datos de conexión:
-   - **Nombre de la base de datos:** `apros_cms`
-   - **Usuario:** `root`
-   - **Contraseña:** *(vacía)*
-   - **Host:** `localhost`
-3. Completa título del sitio y usuario administrador.
+**CSS.** Tipografía con `clamp()` y grid con `repeat(auto-fit, minmax(280px, 1fr))`,
+de modo que casi todo el responsive se resuelve sin media queries (hay una sola, de
+refinamiento). Paleta y tipografía tomadas del tema real de apros.pe (navy `#070926`,
+azul `#0054fc`, cian `#00ceff`, menta `#15f2c6`, fuente Poppins).
 
-### 5. Activar el tema
-**Apariencia → Temas → "APROS Landing Theme" → Activar.**
+**Sin frameworks ni builders.** Para una landing de este tamaño no aportan nada que
+compense su peso y mantenimiento. Vanilla + CSS nativo dan carga mínima y cero build.
 
-### 6. Crear y asignar la página "Servicios APROS"
-1. **Páginas → Añadir nueva** → título **"Servicios APROS"**.
-2. En el panel lateral **Atributos de página → Plantilla**, selecciona
-   **"Servicios APROS"**.
-3. **Publicar** y visitar la página: la landing se renderiza con sus estilos y la
-   grilla dinámica de servicios.
-
-> El CSS y el JS solo se cargan en esta plantilla (ver *Decisiones de arquitectura*).
-
----
-
-## 🎛 Uso de la landing
-
-- **"Mostrar solo activos":** filtra el dataset (`.filter`) dejando `activo === true`.
-  El botón refleja su estado con `aria-pressed` y cambia su etiqueta.
-- **"Ordenar por precio ↑":** ordena ascendente (`.sort`). Un segundo clic restablece
-  el orden original.
-- Ambos controles son **componibles**: pueden estar activos simultáneamente.
-
----
-
-## 🏛 Decisiones de arquitectura de software
-
-### Separación de responsabilidades
-- **PHP/HTML5** → solo estructura semántica (`<header>`, `<main>`, `<section>`,
-  `<article>`).
-- **CSS** → presentación, en módulo aislado (`assets/css/landing.css`).
-- **JS** → comportamiento, aislado en `assets/js/main.js`.
-
-### JavaScript: ciclo unidireccional e inmutable
-- El dataset original se protege con **`Object.freeze()`** (array y cada objeto) → es
-  la **única fuente de verdad** y nunca se muta.
-- Estado de la vista en *flags* (`filterActive`, `sortAsc`).
-- `computeView()` **deriva** la vista partiendo siempre de una copia (`[...servicios]`)
-  y aplica `.filter()` / `.slice().sort()` sobre copias → operaciones **inmutables**.
-- `renderServices(data)` es el **único** punto que toca el DOM: limpia con
-  `innerHTML = ''` y reconstruye con *Template Literals*. Flujo:
-  **estado → computeView → renderServices → atributos accesibles**.
-- **Sanitización defensiva** del contenido interpolado (`escapeHtml`).
-- **Accesibilidad:** `aria-pressed` en los toggles, `aria-live="polite"` en el grid y
-  `role="status"` en el mensaje de "sin resultados".
-
-### Rendimiento
-- **Encolado condicional:** CSS y JS se cargan **solo** en la plantilla
-  `page-servicios-apros.php` (`is_page_template()`), no en todo el sitio.
-- **Control estricto de caché:** la versión de cada recurso usa `filemtime()`, de modo
-  que el navegador re-descarga el archivo únicamente cuando cambia.
-- **`in_footer = true`** para el JS → no bloquea el renderizado.
-- **CSS fluido sin abuso de media queries:** tipografía con `clamp()` y grilla con
-  `repeat(auto-fit, minmax(280px, 1fr))` → adaptabilidad casi total con una sola media
-  query opcional de refinamiento.
-
-### Justificación de "no frameworks / no builders"
-Para una landing de este alcance, un framework JS o un page builder añadirían **peso,
-dependencias y superficie de mantenimiento** sin beneficio real. Vanilla ES6+ y CSS
-nativo dan **tiempo de carga mínimo, cero build y máxima longevidad** del código.
-
----
-
-## 📂 Estructura del tema
+## Estructura
 
 ```
 apros-landing-theme/
 ├── assets/
-│   ├── css/
-│   │   └── landing.css         # Estilos Mobile-First + Grid fluido
-│   └── js/
-│       └── main.js             # Lógica inmutable de filtro/orden
-├── functions.php               # Setup + encolado condicional (wp_enqueue_*)
-├── header.php                  # <head> + wp_head()
-├── footer.php                  # wp_footer()
-├── index.php                   # Fallback requerido por WP
-├── page-servicios-apros.php    # Plantilla "Servicios APROS" (landing)
+│   ├── css/landing.css         # Estilos Mobile-First + grid fluido
+│   └── js/main.js              # Lógica de filtro/orden inmutable
+├── docs/screenshots/           # Capturas generadas por Playwright
+├── tests/
+│   ├── landing.spec.js         # E2E: carga, filtro, orden, a11y
+│   └── screenshots.spec.js     # Capturas desktop/móvil
+├── functions.php               # Setup, encolado condicional, favicon SVG
+├── header.php / footer.php     # Barra de marca con logo SVG embebido
+├── index.php                   # Fallback
+├── page-servicios-apros.php    # Plantilla "Servicios APROS"
 ├── style.css                   # Cabeceras del tema
-├── README.md                   # Este documento
-└── SOPORTE.md                  # Resolución de la Parte 3 (caso de soporte)
+├── playwright.config.js
+├── package.json
+├── README.md
+└── SOPORTE.md                  # Parte 3 (caso de soporte)
 ```
 
----
+## Tests E2E (Playwright)
 
-## 🧪 Testing / QA automatizado (Playwright)
+Cubren Chromium y WebKit. La config reutiliza el servidor PHP de :8090 si ya está
+arriba (`reuseExistingServer`).
 
-Aunque no es requisito de la prueba, así se configuraría una suite **E2E con
-Playwright** para blindar la interactividad (filtro/orden) y su accesibilidad.
-
-### Instalación
 ```bash
-npm init -y
-npm install -D @playwright/test
-npx playwright install
+npm install
+npx playwright install chromium webkit
+npx playwright test                 # 4 pruebas × 2 navegadores
+npm run shots                       # regenera las capturas
 ```
 
-### Ejemplo de especificación (`tests/landing.spec.js`)
-```js
-const { test, expect } = require('@playwright/test');
+Qué validan (`tests/landing.spec.js`):
 
-const URL = 'http://localhost/apros-cms/servicios-apros/';
+1. La landing responde HTTP 200 y pinta las 5 tarjetas.
+2. El filtro oculta el servicio inactivo (*Integración con CMS*), deja 4 tarjetas y
+   cambia `aria-pressed` a `true`; el toggle inverso restaura las 5.
+3. El orden por precio queda ascendente (se leen los precios del DOM y se comparan);
+   el segundo clic restaura el orden original.
+4. Están las regiones aria esperadas y el contraste de nombre y precio sobre la
+   tarjeta cumple el mínimo AA (4.5:1), calculado en el navegador.
 
-test.describe('Landing Servicios APROS', () => {
-  test('renderiza las tarjetas iniciales', async ({ page }) => {
-    await page.goto(URL);
-    await expect(page.locator('#services-grid .service-card')).toHaveCount(5);
-  });
+Variables de entorno: `BASE_URL` (def. `http://localhost:8090`) y `PAGE_PATH`
+(def. `/apros-cms/?page_id=4`) permiten apuntar a otra instalación.
 
-  test('filtro: muestra solo servicios activos y marca aria-pressed', async ({ page }) => {
-    await page.goto(URL);
-    const btn = page.locator('#btn-filter-active');
-    await btn.click();
-    await expect(btn).toHaveAttribute('aria-pressed', 'true'); // estado accesible
-    await expect(page.locator('#services-grid .service-card')).toHaveCount(4); // 1 inactivo oculto
-  });
+## Pendientes / mejoras
 
-  test('orden: precios ascendentes y reset en segundo clic', async ({ page }) => {
-    await page.goto(URL);
-    const precios = () => page.locator('.service-card__price').allInnerTexts();
+- Servir los servicios desde un CPT + REST API en lugar del array fijo en JS, para
+  que se editen desde el panel.
+- Migrar `main.js` a TypeScript con una interfaz `Servicio`.
+- Convertir la landing en un bloque de Gutenberg si crece el sitio.
+- Correr la suite Playwright en GitHub Actions por cada PR.
+- Internacionalizar las cadenas (`__()`, `esc_html__()`).
 
-    await page.locator('#btn-sort-price').click();
-    const ordenado = (await precios()).map(t => Number(t.replace(/\D/g, '')));
-    expect(ordenado).toEqual([...ordenado].sort((a, b) => a - b)); // verifica DOM ordenado
+## Flujo Git
 
-    await page.locator('#btn-sort-price').click(); // toggle → reset
-    await expect(page.locator('#btn-sort-price')).toHaveAttribute('aria-pressed', 'false');
-  });
-});
-```
-
-La estrategia valida el **comportamiento observable en el DOM** (no la implementación
-interna) y los **atributos de accesibilidad**, que son el contrato real con el usuario.
-
----
-
-## 🖼 Activos visuales
-
-> _Espacio reservado para capturas de pantalla de la landing responsiva._
-
-| Vista | Captura |
-|-------|---------|
-| Escritorio | `![Desktop](docs/screenshot-desktop.png)` _(pendiente)_ |
-| Móvil | `![Mobile](docs/screenshot-mobile.png)` _(pendiente)_ |
-| Filtro activo | `![Filtro](docs/screenshot-filter.png)` _(pendiente)_ |
-
-_(Crear la carpeta `docs/` y añadir las imágenes para que se rendericen.)_
-
----
-
-## 🔮 Mejoras futuras
-
-- **Migración a la REST API de WordPress:** servir los servicios desde un *Custom Post
-  Type* + endpoint `/wp-json/`, eliminando el dataset *hardcoded* en JS y permitiendo
-  que el cliente edite servicios desde el panel.
-- **Tipado estricto con TypeScript:** migrar `main.js` a `.ts` con interfaces para el
-  modelo `Servicio`, reduciendo errores en tiempo de desarrollo (requeriría un paso de
-  build mínimo, p. ej. esbuild).
-- **Refactorización a Bloques Gutenberg:** si el sitio escala, convertir la landing en
-  un *block* nativo para edición visual sin tocar código.
-- **Suite Playwright en CI:** ejecutar los tests E2E en GitHub Actions en cada PR.
-- **i18n:** envolver las cadenas en funciones de traducción (`__()`, `esc_html__()`).
-
----
-
-## 🌿 Flujo Git seguido
-
-Repositorio aislado **solo del tema** (el core de WordPress no se versiona).
-Ramas de característica efímeras + *Conventional Commits* + merges `--no-ff` para
-preservar el historial:
+Repo del tema aislado del core. Ramas de característica + Conventional Commits +
+merges `--no-ff`:
 
 ```
+* docs: README + caso de soporte
 *   merge: dynamic JS interaction and filtering feature
 |\
-| * feat: implement immutable array filtering and sorting logic in js vanilla
+| * feat: immutable array filtering and sorting logic in js vanilla
 * | merge: responsive landing layout feature
 |\|
-| * style: design semantic responsive layout for services landing page
+| * style: semantic responsive layout
 |/
-* chore: initial architecture skeleton for custom wordpress theme
+* chore: initial architecture skeleton
 ```
 
-| Rama | Propósito |
+| Rama | Contenido |
 |------|-----------|
-| `feature/wp-environment-setup` | Esqueleto del tema (base de `main`) |
-| `feature/wp-landing-layout` | Maquetación HTML5 + CSS responsive |
-| `feature/wp-js-interaction` | Lógica JS inmutable (filtro/orden) |
-| `main` | Integración estable |
+| `feature/wp-environment-setup` | Esqueleto del tema |
+| `feature/wp-landing-layout` | HTML + CSS responsive |
+| `feature/wp-js-interaction` | Lógica JS de filtro/orden |
+| `fix/premium-ui-and-qa-automation` | Identidad APROS, micro-interacciones, Playwright |
+| `main` | Integración |
