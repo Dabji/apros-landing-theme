@@ -1,0 +1,15 @@
+{
+  "name": "apros-landing-theme-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Suite E2E (Playwright) para la landing Servicios APROS.",
+  "scripts": {
+    "test": "playwright test --project=chromium --project=webkit",
+    "test:headed": "playwright test --headed",
+    "shots": "playwright test --project=screenshots",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0"
+  }
+}

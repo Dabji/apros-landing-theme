@@ -15,3 +15,14 @@ Desktop.ini
 # --- Logs y temporales ---
 *.log
 *.tmp
+
+# --- Node / Playwright ---
+node_modules/
+test-results/
+playwright-report/
+.playwright/
+blob-report/
+
+# --- WordPress (no se versiona el core ni utilitarios locales) ---
+wp-cli.phar
+php-server.log
