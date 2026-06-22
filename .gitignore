@@ -1,0 +1,17 @@
+# --- IDEs / Editores ---
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# --- Sistema de archivos Windows ---
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# --- Sistema de archivos macOS ---
+.DS_Store
+
+# --- Logs y temporales ---
+*.log
+*.tmp
