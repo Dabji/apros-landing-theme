@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Servicios APROS</title>
+	<meta name="description" content="Landing de servicios APROS — demo estático para GitHub Pages. Misma maquetación, CSS y JS que el tema de WordPress.">
+
+	<!-- Favicon SVG embebido (idéntico al del tema WordPress). -->
+	<link rel="icon" type="image/svg+xml"
+		href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2048%2048%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2300ceff%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2315f2c6%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2748%27%20height%3D%2748%27%20rx%3D%2712%27%20fill%3D%27%23070926%27%2F%3E%3Cpath%20d%3D%27M24%2012%20L34%2036%20H28.6%20L24%2023.5%20L19.4%2036%20H14%20Z%27%20fill%3D%27url%28%23g%29%27%2F%3E%3C%2Fsvg%3E">
+
+	<!-- Mismo CSS que encola WordPress, vía ruta relativa. -->
+	<link rel="stylesheet" href="assets/css/landing.css">
+</head>
+<body class="page-template page-template-page-servicios-apros">
+
+	<header class="site-header">
+		<div class="container site-header__inner">
+			<a class="brand" href="#" aria-label="APROS — inicio">
+				<svg class="brand__logo" viewBox="0 0 48 48" role="img" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+					<defs>
+						<linearGradient id="aprosGrad" x1="0" y1="0" x2="1" y2="1">
+							<stop offset="0" stop-color="#00ceff"/>
+							<stop offset="1" stop-color="#15f2c6"/>
+						</linearGradient>
+					</defs>
+					<rect x="2" y="2" width="44" height="44" rx="12" fill="#070926"/>
+					<path d="M24 12 L34 36 H28.6 L24 23.5 L19.4 36 H14 Z" fill="url(#aprosGrad)"/>
+				</svg>
+				<span class="brand__name">APR<span>OS</span></span>
+			</a>
+			<span class="site-header__tag">Soluciones Web</span>
+		</div>
+	</header>
+
+	<main class="apros-landing" id="apros-landing">
+
+		<header class="hero" role="banner">
+			<div class="container">
+				<p class="hero__eyebrow">APROS · Soluciones Web</p>
+				<h1 class="hero__title">Servicios APROS</h1>
+				<p class="hero__subtitle">Desarrollo web profesional para impulsar tu presencia digital</p>
+				<p class="hero__description">
+					Diseñamos, construimos y mantenemos sitios web a la medida de tu organización.
+					Desde landing pages corporativas hasta integraciones con CMS, cubrimos todo el
+					ciclo de vida de tu proyecto digital con tecnología moderna y soporte cercano.
+				</p>
+			</div>
+		</header>
+
+		<section class="services" aria-labelledby="services-heading">
+			<div class="container">
+				<h2 id="services-heading" class="section-title">Nuestros servicios</h2>
+
+				<div class="controls-wrapper" role="toolbar" aria-label="Controles de servicios">
+					<button type="button" id="btn-filter-active" class="btn btn--control" aria-pressed="false">
+						Mostrar solo activos
+					</button>
+					<button type="button" id="btn-sort-price" class="btn btn--control" aria-pressed="false">
+						Ordenar por precio ↑
+					</button>
+				</div>
+
+				<div id="services-grid" class="services-grid" aria-live="polite">
+					<p class="services-grid__placeholder">Cargando servicios…</p>
+				</div>
+			</div>
+		</section>
+
+		<section class="cta" id="contacto" aria-labelledby="cta-heading">
+			<div class="container">
+				<h2 id="cta-heading" class="cta__title">¿Listo para llevar tu proyecto al siguiente nivel?</h2>
+				<p class="cta__text">Conversemos sobre cómo podemos ayudarte a crecer.</p>
+				<a href="#contacto" class="btn btn--cta">Solicita tu cotización</a>
+			</div>
+		</section>
+
+	</main>
+
+	<footer class="site-footer">
+		<div class="container">
+			<a class="brand" href="#" aria-label="APROS — inicio">
+				<svg class="brand__logo" viewBox="0 0 48 48" role="img" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+					<defs>
+						<linearGradient id="aprosGradFoot" x1="0" y1="0" x2="1" y2="1">
+							<stop offset="0" stop-color="#00ceff"/>
+							<stop offset="1" stop-color="#15f2c6"/>
+						</linearGradient>
+					</defs>
+					<rect x="2" y="2" width="44" height="44" rx="12" fill="#0e1028"/>
+					<path d="M24 12 L34 36 H28.6 L24 23.5 L19.4 36 H14 Z" fill="url(#aprosGradFoot)"/>
+				</svg>
+				<span class="brand__name">APR<span>OS</span></span>
+			</a>
+			<p class="site-footer__copy">
+				&copy; 2026 APROS — Landing de demostración (prueba técnica). Sin afiliación oficial con apros.pe.
+			</p>
+		</div>
+	</footer>
+
+	<!-- Mismo JS que encola WordPress, vía ruta relativa. -->
+	<script src="assets/js/main.js"></script>
+</body>
+</html>
