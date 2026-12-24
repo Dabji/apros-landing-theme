@@ -30,8 +30,8 @@
 	--color-on-dark:        #eaf2ff;
 
 	/* Estado */
-	--color-active:         #0fae8e;
-	--color-inactive:       #94a3b8;
+	--color-active:         #0b6e5a;
+	--color-inactive:       #56637a;
 
 	/* Degradado de marca (cian → menta) */
 	--gradient-brand:       linear-gradient(120deg, var(--apros-cyan) 0%, var(--apros-mint) 100%);
@@ -116,23 +116,8 @@ a {
 }
 
 .brand__logo {
-	width: 40px;
-	height: 40px;
-	flex: 0 0 auto;
-}
-
-.brand__name {
-	font-weight: 700;
-	font-size: 1.25rem;
-	letter-spacing: 0.02em;
-	color: var(--apros-white);
-}
-
-.brand__name span {
-	background: var(--gradient-brand);
-	-webkit-background-clip: text;
-	background-clip: text;
-	color: transparent;
+	width: auto;
+	height: 36px;
 }
 
 .site-header__tag {
@@ -226,7 +211,8 @@ a {
 	transition: all 0.3s var(--ease);
 }
 
-.btn:focus-visible {
+.btn:focus-visible,
+.brand:focus-visible {
 	outline: 3px solid var(--apros-cyan);
 	outline-offset: 3px;
 }
@@ -328,6 +314,7 @@ a {
 }
 
 .service-card__price {
+	margin: 0;
 	font-size: var(--fs-h2);
 	font-weight: 800;
 	color: var(--color-primary);
@@ -402,6 +389,10 @@ a {
 .site-footer .brand {
 	justify-content: center;
 	margin-bottom: var(--space-xs);
+}
+
+.site-footer a:not(.brand) {
+	color: var(--apros-cyan);
 }
 
 .site-footer__copy {
