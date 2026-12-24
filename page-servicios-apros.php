@@ -7,8 +7,8 @@
  *
  * Estructura semántica HTML5:
  *  - <header class="hero">        → Título, subtítulo y descripción.
- *  - <section class="controls">   → Botones de filtro/orden (interactividad en HITO 3).
- *  - <section class="services">   → Grid dinámico (#services-grid) poblado por JS (HITO 3).
+			<!-- assets/js/main.js inserta aquí las tarjetas. -->
+			<!-- assets/js/main.js inserta aquí las tarjetas. -->
  *  - <section class="cta">        → Llamado a la acción principal.
  *
  * @package APROS_Landing_Theme
@@ -23,7 +23,7 @@ get_header();
 
 <main class="apros-landing" id="apros-landing">
 
-	<header class="hero" role="banner">
+	<header class="hero">
 		<div class="container">
 			<p class="hero__eyebrow">APROS · Soluciones Web</p>
 			<h1 class="hero__title">Servicios APROS</h1>
@@ -40,7 +40,7 @@ get_header();
 		<div class="container">
 			<h2 id="services-heading" class="section-title">Nuestros servicios</h2>
 
-			<div class="controls-wrapper" role="toolbar" aria-label="Controles de servicios">
+			<div class="controls-wrapper" role="group" aria-label="Controles de servicios">
 				<button type="button" id="btn-filter-active" class="btn btn--control" aria-pressed="false">
 					Mostrar solo activos
 				</button>
@@ -49,7 +49,7 @@ get_header();
 				</button>
 			</div>
 
-			<!-- Grid dinámico: las tarjetas <article> se inyectan vía JS en el HITO 3. -->
+			<!-- assets/js/main.js inserta aquí las tarjetas. -->
 			<div id="services-grid" class="services-grid" aria-live="polite">
 				<p class="services-grid__placeholder">Cargando servicios…</p>
 			</div>
@@ -60,7 +60,7 @@ get_header();
 		<div class="container">
 			<h2 id="cta-heading" class="cta__title">¿Listo para llevar tu proyecto al siguiente nivel?</h2>
 			<p class="cta__text">Conversemos sobre cómo podemos ayudarte a crecer.</p>
-			<a href="#contacto" class="btn btn--cta">Solicita tu cotización</a>
+			<a href="https://apros.pe/contacto/" class="btn btn--cta">Solicita tu cotización</a>
 		</div>
 	</section>
 
