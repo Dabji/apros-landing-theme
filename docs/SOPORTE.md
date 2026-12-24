@@ -1,4 +1,6 @@
-# Parte 3 — Caso de soporte
+# 🛠️ Caso de soporte
+
+> Respuesta a la parte 3 de la prueba técnica. El cliente, el ticket y los hallazgos son un escenario supuesto.
 
 Cliente con dos incidencias en su WordPress: un botón del menú no responde al *tap*
 en móvil, y el formulario de contacto no envía correos. Cómo lo abordaría.
@@ -35,7 +37,7 @@ Cada hipótesis se adjunta al ticket con su prueba:
 |-----------|---------------|-------------|
 | HAR de red | Network → *Save all as HAR* | La transacción completa del formulario |
 | Captura de *Computed styles* | DevTools sobre el botón | La regla CSS que rompe el layout |
-| `error.log` de Apache/PHP (WAMP) | `D:\Desarrollo\WAMP\logs\` | Errores de servidor |
+| `error.log` de Apache/PHP (WAMP) | Carpeta `logs` de WAMP | Errores de servidor |
 | `wp-content/debug.log` | `WP_DEBUG_LOG` | Errores de WordPress/plugins |
 | Log SMTP | WP Mail SMTP → *Email Log* | Si el correo llegó a salir |
 
