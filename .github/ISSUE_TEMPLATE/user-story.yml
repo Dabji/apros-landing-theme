@@ -1,0 +1,32 @@
+name: 📖 Historia de usuario / User story
+description: Una mejora contada desde quien usa el proyecto / An improvement told from the user's side
+title: '[HU] '
+labels: [enhancement]
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: Historia / Story
+      value: |
+        Como …
+        quiero …
+        para …
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Criterios de aceptación / Acceptance criteria
+      placeholder: '- [ ] …'
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Prioridad / Priority
+      options:
+        - Alta / High
+        - Media / Medium
+        - Baja / Low
+    validations:
+      required: true

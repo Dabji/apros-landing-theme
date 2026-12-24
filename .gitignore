@@ -26,3 +26,6 @@ blob-report/
 # --- WordPress (no se versiona el core ni utilitarios locales) ---
 wp-cli.phar
 php-server.log
+
+# --- Sitio que publica GitHub Actions ---
+_site/
