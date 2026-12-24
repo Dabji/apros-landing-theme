@@ -1,0 +1,24 @@
+name: 🐛 Error / Bug
+description: Algo no funciona como debería / Something is not working
+title: '[BUG] '
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Qué pasó y qué esperabas / What happened and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducirlo / Steps to reproduce
+      placeholder: |
+        1. Abrir…
+        2. Pulsar…
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Navegador y dispositivo / Browser and device

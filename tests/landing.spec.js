@@ -1,7 +1,7 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
 
-const PAGE_PATH = process.env.PAGE_PATH || '/apros-cms/?page_id=4';
+const PAGE_PATH = process.env.PAGE_PATH || '/';
 
 /**
  * Calcula el ratio de contraste WCAG entre dos colores `rgb(...)`.
@@ -26,7 +26,7 @@ function contrastRatio(rgbA, rgbB) {
 
 test.describe('Landing Servicios APROS', () => {
 
-	// Prueba 1: carga correcta (HTTP 200) en el entorno local.
+	// Prueba 1: carga correcta (HTTP 200).
 	test('carga con HTTP 200 y renderiza las 5 tarjetas', async ({ page }) => {
 		const resp = await page.goto(PAGE_PATH);
 		expect(resp).not.toBeNull();
@@ -84,24 +84,40 @@ test.describe('Landing Servicios APROS', () => {
 		// Landmarks y regiones accesibles.
 		await expect(page.locator('main.apros-landing')).toHaveCount(1);
 		await expect(page.locator('#services-grid[aria-live="polite"]')).toHaveCount(1);
-		await expect(page.locator('[role="toolbar"]')).toHaveCount(1);
+		await expect(page.locator('[role="group"][aria-label="Controles de servicios"]')).toHaveCount(1);
 		await expect(page.locator('#btn-filter-active[aria-pressed]')).toHaveCount(1);
 		await expect(page.locator('#btn-sort-price[aria-pressed]')).toHaveCount(1);
 
-		// Contraste básico: nombre y precio de tarjeta vs su superficie blanca.
+		// Un solo banner y el CTA lleva al contacto de APROS.
+		await expect(page.getByRole('banner')).toHaveCount(1);
+		await expect(page.locator('.btn--cta')).toHaveAttribute('href', 'https://apros.pe/contacto/');
+
+		// Contraste de cada texto de tarjeta contra su fondo real (mezcla transparencias).
 		const muestras = await page.evaluate(() => {
-			const card = document.querySelector('.service-card');
-			const name = document.querySelector('.service-card__name');
-			const price = document.querySelector('.service-card__price');
-			const bg = getComputedStyle(card).backgroundColor;
-			return {
-				bg,
-				nameColor: getComputedStyle(name).color,
-				priceColor: getComputedStyle(price).color,
-			};
+			const rgba = (c) => c.match(/[\d.]+/g).map(Number);
+			const base = rgba(getComputedStyle(document.querySelector('.service-card')).backgroundColor);
+			return [...document.querySelectorAll('.service-card__name, .service-card__price, .service-card__price small, .service-card__status')].map((el) => {
+				const estilo = getComputedStyle(el);
+				const [r, g, b, a = 1] = rgba(estilo.backgroundColor);
+				const fondo = [r, g, b].map((v, i) => v * a + base[i] * (1 - a));
+				return { clase: el.className || 'small', texto: estilo.color, fondo: `rgb(${fondo.join(', ')})` };
+			});
 		});
 
-		expect(contrastRatio(muestras.nameColor, muestras.bg)).toBeGreaterThanOrEqual(4.5);
-		expect(contrastRatio(muestras.priceColor, muestras.bg)).toBeGreaterThanOrEqual(4.5);
+		expect(muestras.length).toBe(20);
+		for (const { clase, texto, fondo } of muestras) {
+			expect(contrastRatio(texto, fondo), clase).toBeGreaterThanOrEqual(4.5);
+		}
+	});
+
+	test('muestra el logo oficial y no deja errores en consola', async ({ page }) => {
+		const errores = [];
+		page.on('pageerror', (e) => errores.push(e.message));
+		page.on('console', (m) => m.type() === 'error' && errores.push(m.text()));
+		await page.goto(PAGE_PATH, { waitUntil: 'load' });
+
+		const anchos = await page.locator('.brand__logo').evaluateAll((imgs) => imgs.map((i) => i.naturalWidth));
+		expect(anchos).toEqual([512, 512]);
+		expect(errores).toEqual([]);
 	});
 });
